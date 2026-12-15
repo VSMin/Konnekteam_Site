@@ -1,6 +1,6 @@
 # konnekteam.kz
 
-Сайт ТОО «KONNEKTEAM» (Уральск): React + Vite, статическая сборка с пререндером. Хостинг: Vercel.
+Сайт ТОО «KONNEKTEAM» (Уральск): React + Vite, статическая сборка с пререндером. Хостинг: hoster.kz (Plesk), папка httpdocs, ключи в /var/www/vhosts/konnekteam.kz/private.
 
 ## Структура
 ```
@@ -25,7 +25,7 @@ bun run build     # → dist/
 ```
 
 ## Публикация
-Изменения попадают в `main` только через Pull Request. После слияния Vercel публикует сайт автоматически.
+Изменения попадают в `main` только через Pull Request. После слияния GitHub Actions (hoster-dist.yml) собирает сайт в ветку hoster-dist, Plesk на hoster.kz забирает ее автоматически. Защита: rulesets main и hoster-dist, проверки pr-check и guard-facts.
 
 ## Формы
 - Заявка (`ContactForm` в `layout.tsx`) → EspoCRM Lead Capture (ключ только на запись).
