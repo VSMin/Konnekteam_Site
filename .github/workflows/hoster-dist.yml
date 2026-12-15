@@ -4,13 +4,14 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: hoster-dist
   cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
+    environment: hoster
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -18,8 +19,14 @@ jobs:
           bun-version: 1.3.5
       - run: bun install
       - run: cd packages/web && bun run build
-      - name: Publish dist to hoster-dist
+      - name: Publish dist to hoster-dist (deploy key)
+        env:
+          DEPLOY_KEY: ${{ secrets.HOSTER_DIST_DEPLOY_KEY }}
         run: |
+          test -n "$DEPLOY_KEY" || { echo "Нет секрета HOSTER_DIST_DEPLOY_KEY в окружении hoster"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/hoster_dist && chmod 600 ~/.ssh/hoster_dist
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/hoster_dist -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
           cd packages/web/dist
           cp ../public/.htaccess .htaccess
           git init -q -b hoster-dist
@@ -27,4 +34,4 @@ jobs:
           git config user.email "actions@github.com"
           git add -A
           git commit -qm "Build ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" hoster-dist:hoster-dist
+          git push -f "git@github.com:${GITHUB_REPOSITORY}.git" hoster-dist:hoster-dist
