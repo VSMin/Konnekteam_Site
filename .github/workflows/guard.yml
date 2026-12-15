@@ -1,0 +1,24 @@
+name: guard
+# Запускается в версии из main, поэтому PR не может ее ослабить.
+# Код из PR не исполняется: его файлы только читаются скриптом из main.
+on:
+  pull_request_target:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  guard-facts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - name: Реквизиты, цены и .github не изменились
+        run: python3 base/.github/scripts/guard-facts.py base head
